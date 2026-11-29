@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Announcements\View as AnnouncementsView;
+use App\Actions\Announcements\View as ViewAnnouncement;
 use App\Concerns\ResolvesViewFromRoute;
 use App\Http\Requests\StoreAnnouncementRequest;
 use App\Http\Requests\UpdateAnnouncementRequest;
@@ -47,7 +47,7 @@ class AnnouncementController extends Controller
     /**
      * Record a view and render the requested announcement page.
      */
-    public function show(Announcement $announcement, #[CurrentUser] ?User $user, AnnouncementsView $action): View
+    public function show(Announcement $announcement, #[CurrentUser] ?User $user, ViewAnnouncement $action): View
     {
         $this->authorizeForUser($user, 'view', $announcement);
 
