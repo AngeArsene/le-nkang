@@ -1,0 +1,31 @@
+#!/usr/bin/env sh
+
+# Permettre de sauter l'agent : SKIP_AI=1 git commit -m "..."
+if [ "$SKIP_AI" = "1" ]; then
+  exit 0
+fi
+
+# Fichiers PHP stagés (ajoutés, copiés, modifiés, renommés)
+STAGED_PHP=$(git diff --cached --name-only --diff-filter=ACMR | grep '\.php$' || true)
+
+# Rien à documenter si aucun fichier PHP n'est stagé
+if [ -z "$STAGED_PHP" ]; then
+  exit 0
+fi
+
+PROMPT="Follow the instructions for the skill located at .ai/skills/update-docblocks to add or modify docblocks for classes, methods, and attributes—but only within the following files:
+$STAGED_PHP
+
+Then, follow the instructions for the skill located at .ai/skills/update-readme to update the README.md file to reflect recent changes.
+
+Strict rules: modify only the documentation comments and the README.md file. Never alter the code logic."
+
+# Lancer l'agent en mode non interactif (vérifie l'option avec copilot --help)
+copilot -p "$PROMPT" --allow-tool 'write' || {
+  echo "L'agent a échoué, commit annulé."
+  exit 1
+}
+
+# Ajouter au même commit les fichiers modifiés par l'agent
+echo "$STAGED_PHP" | xargs git add
+git add README.md
