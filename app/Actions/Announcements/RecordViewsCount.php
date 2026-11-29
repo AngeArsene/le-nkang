@@ -7,12 +7,13 @@ use App\Models\Announcement;
 use App\Models\User;
 use App\ValueObjects\VisitorId;
 
+/**
+ * Record one announcement view per visitor.
+ */
 class RecordViewsCount extends Action
 {
     /**
-     * Create a new action instance.
-     *
-     * @param  VisitorId  $visitorId  Visitor UUID assigned to the current request.
+     * Initialize the action with the current visitor identifier.
      */
     public function __construct(
         private readonly VisitorId $visitorId,
@@ -21,16 +22,13 @@ class RecordViewsCount extends Action
     }
 
     /**
-     * Execute the action.
-     *
-     * @param  Announcement  $announcement  Listing whose view count should be updated.
-     * @param  User|null  $user  Authenticated viewer, when available.
+     * Persist the visitor view and increment the listing count.
      */
     public function handle(Announcement $announcement, ?User $user = null): void
     {
-        $view = $announcement->dailyViews()->createOrFirst(
-            ['visitor_id' => $this->visitorId, 'viewed_on' => today()],
-            ['user_id' => $user?->getKey()],
+        $view = $announcement->views()->createOrFirst(
+            ['visitor_id' => $this->visitorId],
+            ['user_id' => $user?->getKey(), 'viewed_on' => today()],
         );
 
         if ($view->wasRecentlyCreated) {

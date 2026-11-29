@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\AssignVisitorId;
 use App\ValueObjects\VisitorId;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
@@ -14,6 +15,8 @@ class AppServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
+     *
+     * @throws RuntimeException If the request has no visitor identifier.
      */
     public function register(): void
     {
@@ -21,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
             $value = $app->make('request')->attributes->get('visitor_id');
 
             if (! is_string($value)) {
-                throw new RuntimeException('No visitor ID on this request. Is AssignVisitorId running?');
+                throw new RuntimeException('No visitor ID on this request. Is '.AssignVisitorId::class.' running?');
             }
 
             return new VisitorId($value);

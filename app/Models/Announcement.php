@@ -32,7 +32,7 @@ class Announcement extends Model
      *
      * @return HasMany<AnnouncementView, $this>
      */
-    public function dailyViews(): HasMany
+    public function views(): HasMany
     {
         return $this->hasMany(AnnouncementView::class);
     }

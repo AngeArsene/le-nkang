@@ -2,18 +2,18 @@
 
 namespace App\ValueObjects;
 
-use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 /**
  * Represents a valid UUID assigned to one visitor.
  */
-#[Singleton]
 final readonly class VisitorId
 {
     /**
      * An instance is always valid: enforce every rule here, never downstream.
+     *
+     * @throws InvalidArgumentException If the provided value is not a UUID.
      */
     public function __construct(public string $value)
     {
