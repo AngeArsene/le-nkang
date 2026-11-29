@@ -183,4 +183,4 @@ Laravel Boost is installed. [`boost.json`](boost.json) enables guidelines, altho
 
 Pest is not installed.
 
-_Last synced with commit 6026b5e (2026-11-29)_
+_Last synced with commit 96adcde (2026-11-29)_

@@ -22,7 +22,7 @@ trait ResolvesViewFromRoute
      * @throws RouteNotNamedException If the current route has no name.
      * @throws ViewResolutionException If no matching view exists and no fallback is available.
      */
-    protected function resolveView(array $params = []): IlluminateView
+    protected function resolveView(?array $params = []): IlluminateView
     {
         $route_name = Route::currentRouteName();
 
