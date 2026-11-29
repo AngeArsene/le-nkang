@@ -20,6 +20,8 @@ Le Nkang is an adults-only listings directory for Cameroon. The app serves publi
 - [`database/migrations/2026_11_15_162930_create_reviews_table.php`](database/migrations/2026_11_15_162930_create_reviews_table.php) creates a `reviews` table with `announcement_id`, `first_name`, `note`, and `opinion`; [`App\Models\Announcement::averageRating()`](app/Models/Announcement.php) and `reviews_count` supply the displayed average and total, and [`ReviewSeeder`](database/seeders/ReviewSeeder.php) seeds sample ratings. [`App\Enums\Note`](app/Enums/Note.php) defines rating values from 1 to 5.
 - Review submission is not persisted yet: the visible form only updates client-side sample data, [`ReviewController`](app/Http/Controllers/ReviewController.php) actions are empty, [`StoreReviewRequest`](app/Http/Requests/StoreReviewRequest.php) and [`UpdateReviewRequest`](app/Http/Requests/UpdateReviewRequest.php) deny authorization, and [`ReviewPolicy`](app/Policies/ReviewPolicy.php) denies every review operation.
 - [`App\Policies\AnnouncementPolicy`](app/Policies/AnnouncementPolicy.php) allows guests to view a listing while leaving create/update/delete actions blocked, so the public read flow is intentionally open without a login system.
+- [`App\View\RouteName`](app/View/RouteName.php) resolves exact, home, and nested-home Blade views through [`App\View\Candidates`](app/View/Candidates); [`ResolvesViewFromRoute`](app/Concerns/ResolvesViewFromRoute.php) uses the resolved name and [`ResolvesViewFromRouteTest`](tests/Feature/ResolvesViewFromRouteTest.php) covers exact, fallback, and failure cases.
+- [`AnnouncementController::show()`](app/Http/Controllers/AnnouncementController.php) authorizes the explicitly resolved current user before recording the view and rendering the listing.
 - `DB_CONNECTION` is still `sqlite` in [`.env.example`](.env.example); Laravel's default database configuration remains available for MySQL, MariaDB, PostgreSQL, and SQL Server.
 - [`tests/Feature/AnnouncementTest.php`](tests/Feature/AnnouncementTest.php) verifies favorite counts and review summaries in the HTTP flow. [`tests/Browser/AnnouncementFavoritesBrowserTest.php`](tests/Browser/AnnouncementFavoritesBrowserTest.php), [`tests/Browser/AnnouncementRatingsBrowserTest.php`](tests/Browser/AnnouncementRatingsBrowserTest.php), and [`tests/Browser/AnnouncementViewsBrowserTest.php`](tests/Browser/AnnouncementViewsBrowserTest.php) check favorites, rating updates, and visitor view counting in Dusk browser sessions.
 
@@ -69,6 +71,13 @@ app/
   Providers/AppServiceProvider.php                # Application service provider
   ValueObjects/
     VisitorId.php                                 # Validated immutable visitor UUID
+  View/
+    RouteName.php                                 # Resolves route names to matching Blade views
+    Candidates/
+      ExactViewCandidate.php                      # Matches an exact route-name view
+      HomeViewCandidate.php                       # Maps the home route to index
+      NestedHomeViewCandidate.php                 # Maps nested home routes to sibling index views
+      ViewCandidate.php                           # View-resolution strategy contract
 bootstrap/
   app.php                                         # Route registration and exception handling
 config/
@@ -120,9 +129,13 @@ tests/
   DuskTestCase.php                                # Shared Dusk browser setup
   Feature/AnnouncementTest.php                    # Covers slug URLs, access, escaping, favorites, and review summaries
   Feature/ExampleTest.php                         # Checks that / returns HTTP 200
+  Feature/ResolvesViewFromRouteTest.php           # Covers exact, fallback, unnamed, and missing route views
   Feature/SanityTest.php                          # Sanity checks for the app
   TestCase.php                                    # Laravel feature-test base
   Unit/ExampleTest.php                            # PHPUnit unit smoke test
+  Fixtures/views/
+    exact-view.blade.php                          # Fixture for exact view resolution
+    nested/index.blade.php                        # Fixture for nested home fallback resolution
 phpunit.dusk.xml                                  # Dusk browser-test suite configuration
 ```
 
@@ -170,4 +183,4 @@ Laravel Boost is installed. [`boost.json`](boost.json) enables guidelines, altho
 
 Pest is not installed.
 
-_Last synced with commit 1627be3 (2026-11-21)_
+_Last synced with commit 6f06693 (2026-11-29)_

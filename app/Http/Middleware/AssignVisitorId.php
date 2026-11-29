@@ -8,12 +8,16 @@ use Illuminate\Support\Facades\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Str;
 
+/**
+ * Assign a persistent visitor identifier to incoming requests.
+ */
 class AssignVisitorId
 {
     /**
-     * Handle an incoming request.
+     * Resolve the visitor ID for the current request and queue its cookie.
      *
-     * @param  Closure(Request): (Response)  $next
+     * @param Request $request
+     * @param Closure(Request): Response $next
      */
     public function handle(Request $request, Closure $next): Response
     {
