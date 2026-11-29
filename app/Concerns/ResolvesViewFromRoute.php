@@ -8,6 +8,9 @@ use App\View\RouteName;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View as IlluminateView;
 
+/**
+ * Resolve Blade views for controllers through route names.
+ */
 trait ResolvesViewFromRoute
 {
     /**
