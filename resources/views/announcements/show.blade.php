@@ -313,29 +313,7 @@
                     <h2 id="t-views">{{ trans_choice('announcements.views_label', $announcement->views_count, [], 'fr') }}</h2>
 
                     <p class="num">{{ $announcement->views_count }} <small>au total</small></p>
-                    <svg
-                        class="chart"
-                        viewBox="0 0 300 96"
-                        role="img"
-                        aria-label="Aperçu de l’évolution des vues sur 7 jours">
-                        <path
-                            d="M2 66C22 54 34 74 54 62S88 34 108 44s34 22 54 4 34-34 54-26 34 28 52 16 22-10 28-8"
-                            fill="none"
-                            stroke="#141414"
-                            stroke-width="2"
-                            stroke-linecap="round" />
-                        <line x1="216" y1="22" x2="216" y2="96" stroke="#141414" stroke-dasharray="4 4" />
-                        <circle cx="216" cy="22" r="5" fill="#141414" />
-                    </svg>
-                    <div class="days">
-                        <span>Lun</span>
-                        <span>Mar</span>
-                        <span>Mer</span>
-                        <span>Jeu</span>
-                        <span>Ven</span>
-                        <span>Sam</span>
-                        <span>Dim</span>
-                    </div>
+                    <x-announcements.views-chart :counts="$dailyViews" />
                 </section>
             </div>
 

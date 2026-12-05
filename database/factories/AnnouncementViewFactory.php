@@ -19,8 +19,7 @@ class AnnouncementViewFactory extends Factory
     {
         return [
             'visitor_id' => fake()->uuid,
-            'viewed_on' => fake()->dateTimeBetween('-30 days', 'today'),
-            // 'user_id' => null,
+            'viewed_on' => fake()->dateTimeBetween('-6 days', 'now')->format('Y-m-d'),
         ];
     }
 }

@@ -51,9 +51,9 @@ class AnnouncementController extends Controller
     {
         $this->authorizeForUser($user, 'view', $announcement);
 
-        $action->handle($announcement, $user);
+        $dailyViews = $action->handle($announcement, $user);
 
-        return $this->resolveView(compact('announcement'));
+        return $this->resolveView(compact('announcement', 'dailyViews'));
     }
 
     /**

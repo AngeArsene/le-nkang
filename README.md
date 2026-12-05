@@ -4,7 +4,7 @@
 
 ## What the app does
 
-Le Nkang is an adults-only listings directory for Cameroon. The app serves public announcement pages at `/announcements/{slug}`, renders a polished listing layout with gallery, review, and contact details, and tracks both views and saves to a favorites list; the root `/` route still resolves to the landing index view. Visitors can also save listings to favorites and revisit a page without the same guest view being counted again. Each listing now shows its average rating and review count. Repeated guest visits are tracked through a persistent visitor UUID rather than only a browser cookie.
+Le Nkang is an adults-only listings directory for Cameroon. The app serves public announcement pages at `/announcements/{slug}`, renders a polished listing layout with gallery, review, and contact details, and tracks both views and saves to a favorites list; the root `/` route still resolves to the landing index view. Visitors can also save listings to favorites and revisit a page without the same guest view being counted again. Each listing now shows its average rating and review count. Repeated guest visits are tracked through a persistent visitor UUID rather than only a browser cookie. Listing pages also show a seven-day views chart.
 
 ## Features
 
@@ -20,6 +20,7 @@ Le Nkang is an adults-only listings directory for Cameroon. The app serves publi
 - [`database/migrations/2026_11_15_162930_create_reviews_table.php`](database/migrations/2026_11_15_162930_create_reviews_table.php) creates a `reviews` table with `announcement_id`, `first_name`, `note`, and `opinion`; [`App\Models\Announcement::averageRating()`](app/Models/Announcement.php) and `reviews_count` supply the displayed average and total, and [`ReviewSeeder`](database/seeders/ReviewSeeder.php) seeds sample ratings. [`App\Enums\Note`](app/Enums/Note.php) defines rating values from 1 to 5.
 - Review submission is not persisted yet: the visible form only updates client-side sample data, [`ReviewController`](app/Http/Controllers/ReviewController.php) actions are empty, [`StoreReviewRequest`](app/Http/Requests/StoreReviewRequest.php) and [`UpdateReviewRequest`](app/Http/Requests/UpdateReviewRequest.php) deny authorization, and [`ReviewPolicy`](app/Policies/ReviewPolicy.php) denies every review operation.
 - [`App\Policies\AnnouncementPolicy`](app/Policies/AnnouncementPolicy.php) allows guests to view a listing while leaving create/update/delete actions blocked, so the public read flow is intentionally open without a login system.
+- [`App\Actions\Announcements\GetDailyViews`](app/Actions/Announcements/GetDailyViews.php) fills a seven-day window with daily counts, and [`App\View\Components\Announcements\ViewsChart`](app/View/Components/Announcements/ViewsChart.php) renders the SVG chart and French weekday labels in [`resources/views/components/announcements/views-chart.blade.php`](resources/views/components/announcements/views-chart.blade.php).
 - [`App\View\RouteName`](app/View/RouteName.php) resolves exact, home, and nested-home Blade views through [`App\View\Candidates`](app/View/Candidates); [`ResolvesViewFromRoute`](app/Concerns/ResolvesViewFromRoute.php) uses the resolved name and [`ResolvesViewFromRouteTest`](tests/Feature/ResolvesViewFromRouteTest.php) covers exact, fallback, and failure cases.
 - [`AnnouncementController::show()`](app/Http/Controllers/AnnouncementController.php) authorizes the explicitly resolved current user before recording the view and rendering the listing.
 - `DB_CONNECTION` is still `sqlite` in [`.env.example`](.env.example); Laravel's default database configuration remains available for MySQL, MariaDB, PostgreSQL, and SQL Server.
@@ -45,12 +46,14 @@ Le Nkang is an adults-only listings directory for Cameroon. The app serves publi
 app/
   Actions/Action.php                              # Base action class
   Actions/Announcements/
+    GetDailyViews.php                              # Builds the seven-day daily view series
     RecordViewsCount.php                          # Records one view per visitor and announcement
     View.php                                      # Loads favorite/review counts and records the view
   Casts/
     VisitorIdCast.php                             # Round-trips visitor UUIDs through the value object
   Concerns/ResolvesViewFromRoute.php             # Resolves route-specific Blade views
   Console/Commands/
+    MakeActionCommand.php                        # Generates action classes and matching tests
     MakeValueObjectCommand.php                    # Generates value objects and optional casts
   Enums/Note.php                                  # Five review rating values
   Http/Controllers/AnnouncementController.php    # Public detail controller for listings
@@ -72,6 +75,7 @@ app/
   ValueObjects/
     VisitorId.php                                 # Validated immutable visitor UUID
   View/
+    Components/Announcements/ViewsChart.php       # Builds and renders the seven-day SVG views chart
     RouteName.php                                 # Resolves route names to matching Blade views
     Candidates/
       ExactViewCandidate.php                      # Matches an exact route-name view
@@ -109,6 +113,7 @@ resources/
     components/announcements/listing-card.blade.php # Listing cards and summary
     components/announcements/related-listings.blade.php # Related discovery cards
     components/announcements/safety.blade.php     # Safety/info panel
+    components/announcements/views-chart.blade.php # Seven-day views chart markup
     index.blade.php                               # Empty home view
     layouts/main.blade.php                        # Main app shell
 routes/
@@ -128,9 +133,11 @@ tests/
   SlowBrowser.php                                 # Adds pauses after visits and clicks in browser tests
   DuskTestCase.php                                # Shared Dusk browser setup
   Feature/AnnouncementTest.php                    # Covers slug URLs, access, escaping, favorites, and review summaries
+  Feature/Actions/Announcements/GetDailyViewsTest.php # Covers the daily view-count action
   Feature/ExampleTest.php                         # Checks that / returns HTTP 200
   Feature/ResolvesViewFromRouteTest.php           # Covers exact, fallback, unnamed, and missing route views
   Feature/SanityTest.php                          # Sanity checks for the app
+  Feature/View/Components/Announcements/ViewsChartTest.php # Covers chart calculations and peak markers
   TestCase.php                                    # Laravel feature-test base
   Unit/ExampleTest.php                            # PHPUnit unit smoke test
   Fixtures/views/
@@ -183,4 +190,4 @@ Laravel Boost is installed. [`boost.json`](boost.json) enables guidelines, altho
 
 Pest is not installed.
 
-_Last synced with commit ccd30cf (2026-11-29)_
+_Last synced with commit 496ead8 (2026-12-05)_

@@ -15,7 +15,10 @@ final readonly class VisitorId
      *
      * @throws InvalidArgumentException If the provided value is not a UUID.
      */
-    public function __construct(public string $value)
+    public function __construct(
+        /** Valid UUID assigned to the visitor. */
+        public readonly string $value,
+    )
     {
         if (! Str::isUuid($value)) {
             throw new InvalidArgumentException("Invalid visitor ID [{$value}].");

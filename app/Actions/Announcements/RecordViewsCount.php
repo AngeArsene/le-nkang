@@ -26,7 +26,7 @@ class RecordViewsCount extends Action
      */
     public function handle(Announcement $announcement, ?User $user = null): void
     {
-        $view = $announcement->views()->createOrFirst(
+        $view = $announcement->uniqueViews()->createOrFirst(
             ['visitor_id' => $this->visitorId],
             ['user_id' => $user?->getKey(), 'viewed_on' => today()],
         );
