@@ -23,11 +23,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(VisitorId::class, function (Application $app): VisitorId {
             $value = $app->make('request')->attributes->get('visitor_id');
 
-            if (! is_string($value)) {
+            if (! $value instanceof VisitorId && ! is_string($value)) {
                 throw new RuntimeException('No visitor ID on this request. Is '.AssignVisitorId::class.' running?');
             }
 
-            return new VisitorId($value);
+            return $value instanceof VisitorId ? $value : new VisitorId($value);
         });
     }
 

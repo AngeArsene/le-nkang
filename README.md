@@ -133,6 +133,7 @@ tests/
   SlowBrowser.php                                 # Adds pauses after visits and clicks in browser tests
   DuskTestCase.php                                # Shared Dusk browser setup
   Feature/AnnouncementTest.php                    # Covers slug URLs, access, escaping, favorites, and review summaries
+  Feature/AssignVisitorIdTest.php                 # Covers visitor UUID preservation and generation
   Feature/Actions/Announcements/GetDailyViewsTest.php # Covers the daily view-count action
   Feature/ExampleTest.php                         # Checks that / returns HTTP 200
   Feature/ResolvesViewFromRouteTest.php           # Covers exact, fallback, unnamed, and missing route views
@@ -140,6 +141,7 @@ tests/
   Feature/View/Components/Announcements/ViewsChartTest.php # Covers chart calculations and peak markers
   TestCase.php                                    # Laravel feature-test base
   Unit/ExampleTest.php                            # PHPUnit unit smoke test
+  Unit/ValueObjects/VisitorIdTest.php             # Covers visitor UUID resolution and generation
   Fixtures/views/
     exact-view.blade.php                          # Fixture for exact view resolution
     nested/index.blade.php                        # Fixture for nested home fallback resolution
@@ -190,4 +192,4 @@ Laravel Boost is installed. [`boost.json`](boost.json) enables guidelines, altho
 
 Pest is not installed.
 
-_Last synced with commit 496ead8 (2026-12-05)_
+_Last synced with commit eee82f4 (2026-12-05)_

@@ -18,11 +18,34 @@ final readonly class VisitorId
     public function __construct(
         /** Valid UUID assigned to the visitor. */
         public readonly string $value,
-    )
-    {
+    ) {
         if (! Str::isUuid($value)) {
             throw new InvalidArgumentException("Invalid visitor ID [{$value}].");
         }
+    }
+
+    /**
+     * Resolve a valid visitor ID or create a new one.
+     */
+    public static function resolve(mixed $value): self
+    {
+        if ($value instanceof self) {
+            return $value;
+        }
+
+        if (is_string($value) && Str::isUuid($value)) {
+            return new self($value);
+        }
+
+        return self::generate();
+    }
+
+    /**
+     * Generate a new visitor ID.
+     */
+    public static function generate(): self
+    {
+        return new self((string) Str::uuid());
     }
 
     /**
