@@ -22,6 +22,7 @@
         "domain-organization",
         "error-views",
         "laravel-collection-pipelines",
+        "null-objects-and-composition",
         "oop-affordances",
         "pagination-views",
         "role-playing-objects",
